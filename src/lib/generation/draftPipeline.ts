@@ -499,7 +499,7 @@ export async function generateDraftCandidate(params: {
     hasEditorDirection
       ? [
           'Editor revision request (apply while preserving originality and punch):',
-          `- ${editorDirection?.slice(0, 700)}`,
+          `- ${editorDirection?.slice(0, 2000)}`,
           '',
         ].join('\n')
       : '',
@@ -619,11 +619,11 @@ async function evaluateDraftTone(
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey) throw new Error('Missing OPENAI_API_KEY')
 
-  const modelName = process.env.OPENAI_DRAFT_EVAL_MODEL?.trim() || 'gpt-4o-mini'
+  const modelName = process.env.OPENAI_DRAFT_EVAL_MODEL?.trim() || 'gpt-6-luna'
   const llm = new ChatOpenAI({
     apiKey,
     model: modelName,
-    temperature: 0,
+    ...(!/^gpt-6(?:[.-]|$)/.test(modelName) && { temperature: 0 }),
   })
 
   const systemPrompt = [
@@ -632,7 +632,7 @@ async function evaluateDraftTone(
     'Output strict JSON only.',
     'Score if the pitch is funny, merciless, and specific.',
     ANTI_META_COMMENTARY_RULES,
-    CONCEPTUAL_SEXUAL_INNUENDO_REQUIREMENTS,
+    'Judge the finished pitch on its own terms. A plausible institutional scam and an impossible event are equally valid forms of satire.',
     'For the sexual lane, a dirty word or disconnected suggestive phrase does not count; the headline, subheadline, and excerpt must connect through one coherent conceptual mechanism, power dynamic, and social accusation.',
     'Surreal/pataphysical devices are optional. Do not require an impossible mechanism, or reject an otherwise strong double meaning because its event could happen in real life.',
     'Random odd nouns, merely weird wording, generic absurdity, dream imagery, or announcing that something is surreal do not count.',
@@ -652,10 +652,10 @@ async function evaluateDraftTone(
     '',
     'Set conceptualInnuendoPass=false when the headline lacks the conceptual sexual double meaning or merely adds a dirty word or suggestive phrase.',
     'Read all three fields in order. Ask what the reader newly understands about the same target after each supporting field. Fail supportingTextSatirePass if a field only supplies logistics, repeats the incentive in other words, or explains an already visible joke. If the strongest comic action is buried, tell the editor to move it into the headline and develop its consequences. Give specific feedback within 300 characters.',
-    'Set supportingTextSatirePass=false if either supporting field is missing, merely paraphrases the headline, or reads like straight reporting without a distinct comic consequence or revealing detail. Identify the failing field and what it needs in reason. A funny headline cannot compensate for either field.',
+    'Set supportingTextSatirePass=false if either supporting field is missing, merely paraphrases the headline, or reads like straight reporting without a distinct comic consequence or revealing detail. Identify the failing field and what it needs in reason. A consequence counts if it adds a new cost, beneficiary, hypocrisy, tactical response, or escalation. A concrete in-world action can do this even when it uses ordinary procedural language. A funny headline cannot compensate for either field.',
     'Set surrealPataphysicsPass=false when no governing impossible mechanism is present. This field is descriptive only, not an acceptance requirement.',
-    'Set metaCommentaryPass=false if any field contains meta-commentary, breaks the fourth wall, labels this current pitch as satire/comedy, explains its joke, premise, angle, genre, or intent, or directs how readers should react to it.',
-    'Set pass=true only when supportingTextSatirePass is true, metaCommentaryPass is true, all scores are >= 7, and the pitch has specific social bite. Do not penalize understated wording or demand explicit sexual vocabulary.',
+    'Set metaCommentaryPass=false if any field contains meta-commentary, breaks the fourth wall, labels this current pitch as satire/comedy, explains its joke, premise, angle, genre, or intent, or directs how readers should react to it. Require a verbatim phrase that steps outside the reported world. In-world narration, motives, and direct descriptions of a contradiction are not meta-commentary. If you cannot quote such a phrase, set metaCommentaryPass=true.',
+    'Set pass=true only when supportingTextSatirePass is true, metaCommentaryPass is true, and the pitch has a concrete comic observation with specific social bite. Score humor, bite and specificity independently. Missing innuendo or surrealism must never affect pass or appear as criticism in reason. Do not penalize understated wording or demand explicit sexual vocabulary.',
   ].join('\n')
 
   const score = { type: 'integer', minimum: 1, maximum: 10 }

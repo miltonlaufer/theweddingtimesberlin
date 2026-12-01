@@ -533,7 +533,7 @@ const AVOID_OVERUSED_THEMES = [
 
 export const CONCEPTUAL_SEXUAL_INNUENDO_REQUIREMENTS = [
   'CONCEPTUAL SEXUAL INNUENDO — NATURAL DOUBLE MEANING:',
-  '- Follow the assigned pataphysical rule in the editorial direction when present, preserving it through revisions. Without an assignment, find what one party needs the other to do. Give that relationship one impossible property. Write the moment somebody has to act on it.',
+  '- Follow the assigned approach in the editorial direction, including freeform, preserving it through revisions. For freeform, choose any comic form using general humor guidance; no impossible property or prescribed structure is required. Only when no approach is assigned, use the relationship rule: find what one party needs the other to do, give that relationship one impossible property, and write the moment somebody has to act on it.',
   '- Strongly favor an erotic undertone when it grows out of that dependence. Keep the participants entirely serious. Privately ask whether the joke could survive swapping in a different news story; if so, find another premise.',
   '- Put the funniest visible action in the headline. Advance the scene in the subheadline and end the excerpt on one further concrete action. Keep the imaginary rule implicit when the action makes it clear.',
   '- Only use a sexual double meaning when it emerges from the core comedic relationship rather than replacing the news event.',
@@ -3498,11 +3498,11 @@ async function assertSemanticFinalArticleLanguagePolicy(params: {
   article: GeneratedArticle
   apiKey: string
 }): Promise<void> {
-  const modelName = process.env.OPENAI_DRAFT_EVAL_MODEL?.trim() || 'gpt-4o-mini'
+  const modelName = process.env.OPENAI_DRAFT_EVAL_MODEL?.trim() || 'gpt-6-luna'
   const llm = new ChatOpenAI({
     apiKey: params.apiKey,
     model: modelName,
-    temperature: 0,
+    ...(!/^gpt-6(?:[.-]|$)/.test(modelName) && { temperature: 0 }),
   })
 
   const systemPrompt = [
@@ -4992,7 +4992,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     typeof input.editorDirection === 'string' && input.editorDirection.trim().length > 0
       ? [
           'EDITOR REVISION REQUEST (APPLY WHILE PRESERVING COHERENCE):',
-          `- ${input.editorDirection.trim().slice(0, 1200)}`,
+          `- ${input.editorDirection.trim().slice(0, 2000)}`,
         ].join('\n')
       : ''
 

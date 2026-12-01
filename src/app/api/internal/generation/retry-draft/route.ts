@@ -40,7 +40,7 @@ const RequestSchema = z.object({
     includeTopics: z.boolean(),
     useHumorPerspectiveMethod: z.boolean().optional(),
     themeBucket: z.string().max(80).optional(),
-    editorDirection: z.string().max(1200).optional(),
+    editorDirection: z.string().max(2000).optional(),
   }),
   topicSummary: z.string(),
   rssTopics: z.array(RssTopicSchema).max(100).default([]),

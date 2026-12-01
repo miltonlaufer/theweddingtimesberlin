@@ -237,9 +237,20 @@ export function planEditorialSlots(args: PlanEditorialSlotsArgs): EditorialPlan 
   const pataphysicalRules = assignPataphysicalRules(count)
   const slots = limitedThemes.map((theme, index) => {
     const slot = slotForTheme(theme, includeHumorPerspectiveMethod)
+    const freeform = pataphysicalRules[index].startsWith('Assigned approach: freeform')
+    const themeDirection = freeform
+      ? slot.editorDirection?.replace(NON_RSS_EXTREME_STYLE_DIRECTION, '').trim()
+      : slot.editorDirection
     return {
       ...slot,
-      editorDirection: `${slot.editorDirection} ${styleDirections[index]} ${pataphysicalRules[index]}`,
+      useHumorPerspectiveMethod: freeform ? false : slot.useHumorPerspectiveMethod,
+      editorDirection: [
+        pataphysicalRules[index],
+        themeDirection,
+        freeform ? '' : styleDirections[index],
+      ]
+        .filter(Boolean)
+        .join(' '),
     }
   })
 

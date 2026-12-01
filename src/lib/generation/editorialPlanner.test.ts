@@ -1,7 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { planEditorialSlots } from './editorialPlanner'
 
 describe('planEditorialSlots', () => {
+  it('lets freeform slots bypass mandatory comic formulas', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    try {
+      const plan = planEditorialSlots({
+        count: 6,
+        hasRssTopics: false,
+        forceOpinionFirst: false,
+        recentCoverage: [],
+        includeHumorPerspectiveMethod: () => true,
+      })
+      const freeform = plan.slots.filter((slot) =>
+        slot.editorDirection?.startsWith('Assigned approach: freeform'),
+      )
+      expect(freeform).toHaveLength(2)
+      for (const slot of freeform) {
+        expect(slot.useHumorPerspectiveMethod).toBe(false)
+        expect(slot.editorDirection).not.toContain('Extreme non-RSS style')
+        expect(slot.editorDirection).not.toContain('Reporting direction')
+      }
+      expect(plan.slots.every((slot) => (slot.editorDirection?.length ?? 0) <= 2000)).toBe(true)
+    } finally {
+      random.mockRestore()
+    }
+  })
+
   it.each([
     { count: 1, expectedRssSlots: 1 },
     { count: 3, expectedRssSlots: 2 },
@@ -68,7 +93,7 @@ describe('planEditorialSlots', () => {
     expect(plan.slots.some((slot) => slot.editorDirection?.includes('Kiez'))).toBe(true)
   })
 
-  it('makes every non-RSS slot cruel, surreal, and structurally bizarre', () => {
+  it('keeps structured non-RSS slots cruel, surreal, and structurally bizarre', () => {
     const plan = planEditorialSlots({
       count: 6,
       hasRssTopics: false,
@@ -80,7 +105,9 @@ describe('planEditorialSlots', () => {
     const nonRssSlots = plan.slots.filter((slot) => !slot.forceRss)
 
     expect(nonRssSlots).toHaveLength(6)
-    for (const slot of nonRssSlots) {
+    for (const slot of nonRssSlots.filter(
+      (slot) => !slot.editorDirection?.startsWith('Assigned approach: freeform'),
+    )) {
       expect(slot.editorDirection).toMatch(/cruel/i)
       expect(slot.editorDirection).toMatch(/surreal/i)
       expect(slot.editorDirection).toMatch(/impossible/i)
