@@ -75,7 +75,8 @@ export async function generateAndUploadImage(
   input: GenerateAndUploadImageInput,
 ): Promise<UploadedImageResult> {
   const openaiKey = process.env.OPENAI_API_KEY ?? ''
-  const imageModel = process.env.OPENAI_IMAGE_MODEL ?? 'gpt-image-1.5'
+  const defaultImageModel = 'gpt-image-2.6-flare'
+  const imageModel = process.env.OPENAI_IMAGE_MODEL?.trim() || defaultImageModel
 
   if (!openaiKey) {
     throw new Error('Missing OPENAI_API_KEY for image generation')
@@ -102,15 +103,6 @@ export async function generateAndUploadImage(
       size: '1024x1024' as const,
     }
 
-    if (model === 'dall-e-3') {
-      return await openai.images.generate({
-        ...baseRequest,
-        style: 'natural',
-        quality: 'hd',
-      })
-    }
-
-    // gpt-image-1.5 and similar models
     if (model.startsWith('gpt-image')) {
       return await openai.images.generate({
         ...baseRequest,
@@ -125,9 +117,13 @@ export async function generateAndUploadImage(
   try {
     imageRes = await generateWithModel(imageModel)
   } catch (e) {
-    // Fallback: if a user picked a restricted model, try a more broadly available one.
-    if (imageModel !== 'dall-e-3') {
-      imageRes = await generateWithModel('dall-e-3')
+    // Retry an unavailable configured model while preserving other API errors.
+    if (
+      imageModel !== defaultImageModel &&
+      e instanceof OpenAI.APIError &&
+      (e.status === 404 || e.code === 'model_not_found')
+    ) {
+      imageRes = await generateWithModel(defaultImageModel)
     } else {
       throw e
     }

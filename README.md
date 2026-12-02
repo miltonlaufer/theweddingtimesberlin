@@ -130,7 +130,7 @@ curl -X POST "http://localhost:3050/api/debug/generate-article?draft"
 
 - `OPENAI_API_KEY` (required)
 - `OPENAI_MODEL` (optional; defaults to `gpt-4o-mini`)
-- `OPENAI_IMAGE_MODEL` (optional; defaults to `gpt-image-1`)
+- `OPENAI_IMAGE_MODEL` (optional; defaults to `gpt-image-2.6-flare`)
 - `OPENAI_REPAIR_MODEL` (optional; fallback model for JSON repair)
 - `OPENAI_AUTHOR_MODEL` (optional; model for generating fictional authors)
 - `OPENAI_BRIEF_MODEL` (optional; satire-brief model, defaults to `OPENAI_MODEL`)
@@ -352,7 +352,7 @@ OpenAI. Set `HEADLINE_PROVIDER=openai` to switch back. Clear any model override 
 - `STORAGE_PROVIDER` - Storage provider: `supabase` (default) or `cloudflare`
 - `IMAGE_PROXY_ENABLED` - Enable image proxy to hide bucket URLs (default: `false`)
 - `OPENAI_MODEL` - OpenAI model (default: `gpt-4o-mini`)
-- `OPENAI_IMAGE_MODEL` - Image generation model (default: `gpt-image-1.5`)
+- `OPENAI_IMAGE_MODEL` - Image generation model (default: `gpt-image-2.6-flare`)
 - `OPENAI_REPAIR_MODEL` - JSON repair fallback model
 - `OPENAI_AUTHOR_MODEL` - Author generation model
 - `OPENAI_BRIEF_MODEL` - Satire brief model (default: `OPENAI_MODEL`)
