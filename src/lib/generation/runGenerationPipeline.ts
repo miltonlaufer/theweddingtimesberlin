@@ -1,3 +1,4 @@
+import { prepareDailyWeather } from '@/lib/weather/weatherArticle'
 import { revalidatePath } from 'next/cache'
 import { getPayload } from '@/lib/payload'
 import { fetchRssTopics } from '@/lib/rss/fetchRssTopics'
@@ -407,6 +408,8 @@ export async function runGenerationPipeline(params: {
     currentStage = 'init'
     CRON_LOG.info(`JOB ${String(jobId)}: stage=${currentStage}`)
     CRON_LOG.step(`JOB ${String(jobId)}: pipeline started`)
+
+    await prepareDailyWeather(payload, true)
 
     const categoriesForCheck = await payload.find({
       collection: 'categories',

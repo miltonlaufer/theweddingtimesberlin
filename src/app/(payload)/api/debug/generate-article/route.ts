@@ -1,3 +1,5 @@
+import { berlinPhotoWeather } from '@/lib/weather/dailyWeather'
+import { prepareDailyWeather } from '@/lib/weather/weatherArticle'
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
 import { fetchRssTopics } from '@/lib/rss/fetchRssTopics'
@@ -90,6 +92,7 @@ export async function POST(req: Request) {
   if (!payload) {
     return NextResponse.json({ ok: false, error: 'Database unavailable' }, { status: 503 })
   }
+  await prepareDailyWeather(payload)
 
   // Fetch categories, authors, and recent articles in parallel (3 queries instead of 5)
   const [categoriesRes, authorsRes, recentArticlesRes] = await Promise.all([
@@ -371,6 +374,7 @@ export async function POST(req: Request) {
   for (let attempt = 1; attempt <= MAX_GENERATION_ATTEMPTS; attempt++) {
     try {
       const result = await generateArticle({
+        berlinPhotoWeather: await berlinPhotoWeather(payload),
         categories,
         authors,
         topicSummary,

@@ -195,31 +195,57 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
           </header>
 
-          {article.featuredImageUrl && (
-            <figure className="mt-8 max-w-[680px] mx-auto">
-              <div className="relative aspect-[16/10] overflow-hidden bg-[#e2e2e2]">
-                <FallbackImage
-                  src={article.featuredImageUrl}
-                  alt={article.headline}
-                  fill
-                  className="object-cover"
-                  priority
+          {article.category.slug === 'weather' ? (
+            <div className="mt-8 mx-auto max-w-[680px]">
+              <div className="mt-8 max-w-[680px] mx-auto">
+                <div
+                  className="article font-serif text-xl md:text-2xl leading-relaxed text-[#121212] prose prose-lg"
+                  dangerouslySetInnerHTML={{ __html: article.content }}
                 />
               </div>
-              {article.imageCaption && (
-                <figcaption className="mt-2 font-sans text-sm text-[#666] italic text-right">
-                  {article.imageCaption}
-                </figcaption>
+              {article.featuredImageUrl && (
+                <figure className="mt-8">
+                  <FallbackImage
+                    src={article.featuredImageUrl}
+                    alt="Four-day illustrated Berlin forecast"
+                    width={1200}
+                    height={490}
+                    className="h-auto w-full"
+                  />
+                  <figcaption className="mt-2 font-sans text-sm text-[#666]">
+                    {article.imageCaption}
+                  </figcaption>
+                </figure>
               )}
-            </figure>
+            </div>
+          ) : (
+            <>
+              {article.featuredImageUrl && (
+                <figure className="mt-8 max-w-[680px] mx-auto">
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#e2e2e2]">
+                    <FallbackImage
+                      src={article.featuredImageUrl}
+                      alt={article.headline}
+                      fill
+                      className="object-cover"
+                      priority
+                    />
+                  </div>
+                  {article.imageCaption && (
+                    <figcaption className="mt-2 font-sans text-sm text-[#666] italic text-right">
+                      {article.imageCaption}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+              <div className="mt-8 max-w-[680px] mx-auto">
+                <div
+                  className="article font-serif text-xl md:text-2xl leading-relaxed text-[#121212] prose prose-lg"
+                  dangerouslySetInnerHTML={{ __html: article.content }}
+                />
+              </div>
+            </>
           )}
-
-          <div className="mt-8 max-w-[680px] mx-auto">
-            <div
-              className="article font-serif text-xl md:text-2xl leading-relaxed text-[#121212] prose prose-lg"
-              dangerouslySetInnerHTML={{ __html: article.content }}
-            />
-          </div>
 
           <footer className="mt-10 max-w-[680px] mx-auto flex items-center gap-3">
             <span className="font-sans text-sm text-[#666]">©</span>

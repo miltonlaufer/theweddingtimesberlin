@@ -6,6 +6,7 @@
 import path from 'path'
 import fs from 'fs'
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas'
+import { renderWeatherInstagramImage } from './weatherInstagramImage'
 import sharp from 'sharp'
 import { getStorageAdapter, CACHE_CONTROL_IMMUTABLE } from '@/lib/storage'
 
@@ -338,11 +339,15 @@ export async function createAndUploadInstagramImage(
   if (!adapter.isConfigured()) {
     throw new Error('Storage adapter is not configured. Cannot upload Instagram image.')
   }
-  const buffer = await createInstagramImageBuffer(params)
+  const weatherImage = /^weather-\d{4}-\d{2}-\d{2}$/.test(slug)
+    ? await renderWeatherInstagramImage(await imageUrlToBuffer(params.imageUrl))
+    : null
+  const buffer = weatherImage ?? (await createInstagramImageBuffer(params))
+  const extension = weatherImage ? 'jpg' : 'png'
   const safeSlug = sanitizeSlug(slug)
-  const basePath = `instagram/${nowPathPrefix()}/${safeSlug}-${Date.now()}.png`
+  const basePath = `instagram/${nowPathPrefix()}/${safeSlug}-${Date.now()}.${extension}`
   await adapter.upload(buffer, basePath, {
-    contentType: 'image/png',
+    contentType: weatherImage ? 'image/jpeg' : 'image/png',
     cacheControl: CACHE_CONTROL_IMMUTABLE,
     upsert: true,
   })

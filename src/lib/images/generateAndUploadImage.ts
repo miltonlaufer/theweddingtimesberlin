@@ -18,6 +18,7 @@ export interface UploadedImageResult {
 export interface GenerateAndUploadImageInput {
   prompt: string
   fileBaseName: string
+  illustration?: boolean
 }
 
 /******************* CONSTANTS ***********************/
@@ -89,12 +90,15 @@ export async function generateAndUploadImage(
     throw new Error('Storage adapter is not properly configured. Check environment variables.')
   }
 
-  const openai = new OpenAI({ apiKey: openaiKey })
+  const openai = new OpenAI({
+    apiKey: openaiKey,
+    ...(input.illustration && { timeout: 70000, maxRetries: 0 }),
+  })
   const safeName = sanitizeFileBaseName(input.fileBaseName)
   const basePath = `${nowPathPrefix()}/${safeName}-${Date.now()}`
   const pngObjectPath = `${basePath}.png`
   const webpObjectPath = `${basePath}.webp`
-  const imagePrompt = toPhotoRealisticPrompt(input.prompt)
+  const imagePrompt = input.illustration ? input.prompt : toPhotoRealisticPrompt(input.prompt)
 
   const generateWithModel = async (model: string) => {
     const baseRequest = {

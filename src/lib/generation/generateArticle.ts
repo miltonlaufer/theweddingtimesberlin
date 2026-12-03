@@ -40,6 +40,7 @@ export interface CanonicalStoryReference {
 }
 
 export interface GenerateArticleInput {
+  berlinPhotoWeather?: string
   categories: GeneratorCategoryOption[]
   authors: GeneratorAuthorOption[]
   topicSummary: string
@@ -4813,7 +4814,8 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     'Output MUST be strict JSON only, no markdown fences, no extra text.',
   ].join('\n')
 
-  const categoriesList = safeStringList(input.categories)
+  const categories = input.categories.filter((category) => category.slug !== 'weather')
+  const categoriesList = safeStringList(categories)
   const authorsList = safeStringList(input.authors)
 
   const topicsSection = useFeatureStoryPrompt
@@ -5121,7 +5123,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     '',
     'CATEGORY SELECTION:',
     'You have two options for the category:',
-    '1. Pick an existing categorySlug from the list below',
+    '1. Pick an existing categorySlug from the list below. The weather slug is reserved for the daily forecast.',
     '2. CREATE A NEW CATEGORY (if your topic truly needs a new category) - invent a new category slug (lowercase, hyphens, e.g. "gentrification", "drugs", "decadence")',
     '',
     'categorySlug options (or create new):',
@@ -5133,6 +5135,9 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     outputSchemaMode === 'body-only-locked-draft' ? JSON_SCHEMA_BODY_ONLY : JSON_SCHEMA,
     '',
     IMAGE_PROMPT_INSTRUCTIONS,
+    input.berlinPhotoWeather
+      ? `For the imagePrompt only, if the depicted scene is outdoors in present-day Berlin, use this Berlin forecast to choose plausible clothing, ground conditions and light: ${input.berlinPhotoWeather}. Explicit scene details take precedence. Ignore Berlin weather for other places or periods.`
+      : '',
   ].join('\n')
 
   LOG.trimmed('System prompt', systemPrompt, 600)
@@ -5166,7 +5171,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
       console.log(`${LOG.prefix} Schema validation failed, repairing...`)
       validated = await repairToSchema({
         badOutput: text,
-        categories: input.categories,
+        categories,
         authors: input.authors,
         validationErrors: validation.error.issues,
         outputSchemaMode,
@@ -5190,7 +5195,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     if (nonEnglish) {
       validated = await translateToEnglish({
         bad: validated,
-        categories: input.categories,
+        categories,
         authors: input.authors,
         outputSchemaMode,
         seedDraft: input.seedDraft,
@@ -5206,7 +5211,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
       article: validated,
       brief: satireBrief,
       minCritiqueScore,
-      categories: input.categories,
+      categories,
       authors: input.authors,
       includeBerlinThemes,
       outputSchemaMode,
@@ -5261,7 +5266,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     // Fallback: deterministic repair using cheaper model
     let repaired = await repairToSchema({
       badOutput: text,
-      categories: input.categories,
+      categories,
       authors: input.authors,
       outputSchemaMode,
       seedDraft: input.seedDraft,
@@ -5277,7 +5282,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
     if (looksNonEnglish(repairedLangSample)) {
       repaired = await translateToEnglish({
         bad: repaired,
-        categories: input.categories,
+        categories,
         authors: input.authors,
         outputSchemaMode,
         seedDraft: input.seedDraft,
@@ -5293,7 +5298,7 @@ export async function generateArticle(input: GenerateArticleInput): Promise<Gene
       article: repaired,
       brief: satireBrief,
       minCritiqueScore,
-      categories: input.categories,
+      categories,
       authors: input.authors,
       includeBerlinThemes,
       outputSchemaMode,

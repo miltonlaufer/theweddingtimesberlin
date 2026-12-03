@@ -7,12 +7,14 @@ import { usePathname } from 'next/navigation'
 import { useUIStore } from '@/stores'
 import { NytContainer } from './NytContainer'
 import { DrugTicker } from './masthead/DrugTicker'
+import { useMastheadWeather, WeatherWidget } from './masthead/WeatherWidget'
 import { MobileMenu } from './masthead/MobileMenu'
 import { SearchOverlay } from './masthead/SearchOverlay'
 import { HamburgerIcon, SearchIcon } from './masthead/icons'
 
 export const Masthead: React.FC = observer(function Masthead() {
   const uiStore = useUIStore()
+  const weather = useMastheadWeather()
 
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -81,7 +83,11 @@ export const Masthead: React.FC = observer(function Masthead() {
                   <SearchIcon />
                 </button>
 
-                <div className="w-10" />
+                {weather ? (
+                  <WeatherWidget weather={weather} className="flex" />
+                ) : (
+                  <div className="w-10" />
+                )}
               </div>
 
               <div className="flex items-center justify-center">
@@ -113,7 +119,11 @@ export const Masthead: React.FC = observer(function Masthead() {
                   <SearchIcon />
                 </button>
 
-                <div className="w-6 md:hidden" />
+                {weather ? (
+                  <WeatherWidget weather={weather} className="flex md:hidden" />
+                ) : (
+                  <div className="w-6 md:hidden" />
+                )}
               </div>
 
               <div className="flex items-center justify-center md:justify-between py-3 pb-5">
@@ -125,6 +135,7 @@ export const Masthead: React.FC = observer(function Masthead() {
                   >
                     Archive
                   </Link>
+                  <WeatherWidget weather={weather} className="mt-1 flex w-fit" />
                 </div>
 
                 <div className="text-center">

@@ -1,3 +1,4 @@
+import { berlinPhotoWeather } from '@/lib/weather/dailyWeather'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getPayload } from '@/lib/payload'
@@ -506,6 +507,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       )
       try {
         const result = await generateArticle({
+          berlinPhotoWeather: await berlinPhotoWeather(payload),
           categories,
           authors,
           topicSummary: body.topicSummary,

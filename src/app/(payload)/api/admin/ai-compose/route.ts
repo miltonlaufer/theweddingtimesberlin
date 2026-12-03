@@ -1,3 +1,5 @@
+import { berlinPhotoWeather } from '@/lib/weather/dailyWeather'
+import { prepareDailyWeather } from '@/lib/weather/weatherArticle'
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
@@ -724,6 +726,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
       case 'generateDraft': {
         const body = GenerateDraftRequestSchema.parse(json)
+        await prepareDailyWeather(payloadClient)
         const actionStart = Date.now()
         const options = body.options as GenerationOptions
         const { topicHint, topicSummary } = getTopicInput({
@@ -828,6 +831,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
       case 'generateArticle': {
         const body = GenerateArticleRequestSchema.parse(json)
+        await prepareDailyWeather(payloadClient)
         const actionStart = Date.now()
         const { categories, authors } = await ensureCategoriesAndAuthors(payloadClient)
         const options = body.options as GenerationOptions
@@ -872,6 +876,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           body.useHumorPerspectiveMethod,
         )
         const generated = await generateArticle({
+          berlinPhotoWeather: await berlinPhotoWeather(payloadClient),
           categories: categories.map((category) => ({
             slug: category.slug,
             name: category.name,
