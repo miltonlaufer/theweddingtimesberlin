@@ -14,12 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'Contact Us | The Wedding Times',
-    description:
-      'Get in touch with The Wedding Times. We welcome your feedback, story tips, and inquiries.',
+    description: 'How to obtain proof that you contacted The Wedding Times.',
     openGraph: {
       title: 'Contact Us | The Wedding Times',
-      description:
-        'Get in touch with The Wedding Times. We welcome your feedback, story tips, and inquiries.',
+      description: 'How to obtain proof that you contacted The Wedding Times.',
       type: 'website',
       url: `${baseUrl}/contact`,
       images: [
@@ -45,18 +43,13 @@ export default function ContactPage() {
         </h1>
 
         <div className="font-serif text-[17px] leading-[1.6] text-[#333] space-y-6">
-          <p>
-            We&apos;d love to hear from you! Whether you have a story tip, feedback, a correction,
-            or just want to say hello, we&apos;re here to listen.
-          </p>
-
           <section>
             <h2 className="font-headline text-[28px] font-bold leading-[1.2] text-[#121212] mb-3">
               General Inquiries
             </h2>
             <p>
-              For general questions, feedback, or inquiries, please reach out to us through our
-              editorial team. We aim to respond to all messages within 48 hours.
+              We aim to respond within 48 hours of confirming that you have contacted us. To obtain
+              confirmation, please forward our reply.
             </p>
           </section>
 
@@ -65,12 +58,11 @@ export default function ContactPage() {
               Story Tips
             </h2>
             <p>
-              Have a story idea or tip? We welcome submissions from Wedding residents and Berliners
-              who have interesting stories to share. Please use our{' '}
+              If your inquiry contains an event, please visit{' '}
               <a href="/submit" className="text-[#121212] underline hover:text-[#555]">
                 Submit a Story
-              </a>{' '}
-              page to send us your ideas.
+              </a>
+              . If it contains only the possibility of an event, please wait.
             </p>
           </section>
 

@@ -58,9 +58,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /******************* RENDERING CONFIG ***********************/
 
-// ISR: pre-render at build time, revalidate every 24 hours
-// Cache is explicitly invalidated via /api/cache/revalidate when new articles are generated
-export const revalidate = 86400
+// Load shared footer categories at request time, as on the other frontend pages.
+export const dynamic = 'force-dynamic'
 
 /******************* HOMEPAGE COMPONENT ***********************/
 

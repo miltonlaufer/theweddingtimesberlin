@@ -14,12 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'Submit a Story | The Wedding Times',
-    description:
-      'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
+    description: 'Submission requirements and proof of contact for The Wedding Times.',
     openGraph: {
       title: 'Submit a Story | The Wedding Times',
-      description:
-        'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
+      description: 'Submission requirements and proof of contact for The Wedding Times.',
       type: 'website',
       url: `${baseUrl}/submit`,
       images: [
@@ -45,24 +43,14 @@ export default function SubmitPage() {
         </h1>
 
         <div className="font-serif text-[17px] leading-[1.6] text-[#333] space-y-6">
-          <p>
-            The Wedding Times welcomes story submissions, tips, and ideas from Wedding residents and
-            Berliners. We&apos;re always looking for interesting stories about neighbourhood life,
-            local events, cultural happenings, and the unique experiences that make Wedding special.
-          </p>
-
           <section>
             <h2 className="font-headline text-[28px] font-bold leading-[1.2] text-[#121212] mb-3">
               What We&apos;re Looking For
             </h2>
-            <ul className="list-disc list-inside space-y-2 ml-4">
-              <li>Local news and events in Wedding</li>
-              <li>Opinion pieces and commentary</li>
-              <li>Food and drink recommendations</li>
-              <li>Neighbourhood observations and stories</li>
-              <li>Cultural events and happenings</li>
-              <li>Satirical takes on local issues</li>
-            </ul>
+            <p>
+              Local news, opinion, food and drink, and events that the district office has confirmed
+              did not happen.
+            </p>
           </section>
 
           <section>
@@ -70,17 +58,13 @@ export default function SubmitPage() {
               How to Submit
             </h2>
             <p>
-              Please send your story ideas, tips, or submissions to us through our{' '}
+              Please send a brief description, any relevant photographs, and proof that you have
+              contacted us. Proof of contact is available through{' '}
               <a href="/contact" className="text-[#121212] underline hover:text-[#555]">
                 Contact Us
               </a>{' '}
-              page. Include:
+              once we receive your submission.
             </p>
-            <ul className="list-disc list-inside space-y-2 ml-4 mt-2">
-              <li>A brief description of your story idea or tip</li>
-              <li>Your contact information</li>
-              <li>Any relevant details, photos, or background information</li>
-            </ul>
           </section>
 
           <section>
@@ -88,23 +72,9 @@ export default function SubmitPage() {
               Editorial Process
             </h2>
             <p>
-              All submissions are reviewed by our editorial team. We aim to respond to all
-              submissions within one week. Please note that we receive many submissions and cannot
-              guarantee publication of every story idea. We may edit submissions for clarity,
-              length, and style to match our editorial standards.
+              Keep a copy for your records. When we ask to see the original, this is the copy we
+              mean.
             </p>
-          </section>
-
-          <section>
-            <h2 className="font-headline text-[28px] font-bold leading-[1.2] text-[#121212] mb-3">
-              Guidelines
-            </h2>
-            <ul className="list-disc list-inside space-y-2 ml-4">
-              <li>Submissions should be relevant to Wedding or Berlin</li>
-              <li>We welcome both serious and satirical content</li>
-              <li>Please ensure all facts are accurate</li>
-              <li>Respect privacy and obtain permission for any personal information</li>
-            </ul>
           </section>
 
           <section className="pt-4 border-t border-[#e2e2e2]">
