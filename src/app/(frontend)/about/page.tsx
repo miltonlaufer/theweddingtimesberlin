@@ -11,10 +11,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'About | The Wedding Times',
-    description: 'Learn about The Wedding Times, Berlin\'s premier satirical neighbourhood publication covering Wedding.',
+    description:
+      "Learn about The Wedding Times, Berlin's premier satirical neighbourhood publication covering Wedding.",
     openGraph: {
       title: 'About | The Wedding Times',
-      description: 'Learn about The Wedding Times, Berlin\'s premier satirical neighbourhood publication covering Wedding.',
+      description:
+        "Learn about The Wedding Times, Berlin's premier satirical neighbourhood publication covering Wedding.",
       type: 'website',
       url: `${baseUrl}/about`,
       images: [
@@ -41,23 +43,35 @@ export default function AboutPage() {
 
         <div className="font-serif text-[17px] leading-[1.6] text-[#333] space-y-4">
           <p>
-            The Wedding Times is a satirical publication dedicated to covering the news, culture, and daily life of Berlin&apos;s Wedding neighbourhood. Founded with a commitment to journalistic excellence (and a healthy dose of humour), we bring you all the news that&apos;s fit to print—and some that isn&apos;t.
+            The Wedding Times covers Berlin from Wedding, where the city’s decisions generally
+            arrive before the people who made them. This gives us time to find out what they cost.
           </p>
 
           <p>
-            Our mission is to provide Wedding residents and Berliners at large with a unique perspective on neighbourhood happenings, from the bureaucratic absurdities of the Bürgeramt to the latest developments on Leopoldplatz, from gentrification debates to the best Späti reviews.
+            We report on the district office, the housing market, and the rats. Only the rats have
+            agreed to speak on the record.
           </p>
 
           <p>
-            We cover a wide range of topics including local news, opinion pieces, food and drink, nightlife, transportation updates, and the everyday experiences that make Wedding the vibrant neighbourhood it is.
+            We follow public money as far as the public is allowed to go. From there, we ask whoever
+            comes out whether they saw it.
           </p>
 
           <p>
-            <strong className="font-semibold">Important Disclaimer:</strong> The Wedding Times is a satirical publication. All articles, stories, and characters appearing in this publication are fictitious. Any resemblance to real persons, living or dead, is purely coincidental and unintentional. No actual Wedding residents were harmed in the making of this publication.
+            The editor-in-chief is{' '}
+            <a href="https://www.miltonlaufer.com.ar" className="underline">
+              Milton Läufer
+            </a>
+            . The editorial office is open whenever somebody leaves the building and we can catch
+            the door.
           </p>
 
           <p>
-            We believe in the power of satire to illuminate truth, spark conversation, and bring communities together—even if that means poking a little fun at ourselves along the way.
+            <strong className="font-semibold">Important Disclaimer:</strong> The Wedding Times is a
+            satirical publication. All articles, stories, and characters appearing in this
+            publication are fictitious. Any resemblance to real persons, living or dead, is purely
+            coincidental and unintentional. No actual Wedding residents were harmed in the making of
+            this publication.
           </p>
         </div>
       </article>
