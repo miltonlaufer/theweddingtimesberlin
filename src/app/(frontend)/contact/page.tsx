@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 import { NytContainer } from '@/components/NytContainer'
 import { getBaseUrl } from '@/lib/getBaseUrl'
 
+// Load shared navigation and footer categories at request time.
+export const dynamic = 'force-dynamic'
+
 /******************* METADATA ***********************/
 
 export async function generateMetadata(): Promise<Metadata> {

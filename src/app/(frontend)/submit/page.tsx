@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 import { NytContainer } from '@/components/NytContainer'
 import { getBaseUrl } from '@/lib/getBaseUrl'
 
+// Load shared navigation and footer categories at request time.
+export const dynamic = 'force-dynamic'
+
 /******************* METADATA ***********************/
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'Submit a Story | The Wedding Times',
-    description: 'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
+    description:
+      'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
     openGraph: {
       title: 'Submit a Story | The Wedding Times',
-      description: 'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
+      description:
+        'Submit your story ideas, tips, and submissions to The Wedding Times. We welcome contributions from Wedding residents and Berliners.',
       type: 'website',
       url: `${baseUrl}/submit`,
       images: [
@@ -41,7 +46,9 @@ export default function SubmitPage() {
 
         <div className="font-serif text-[17px] leading-[1.6] text-[#333] space-y-6">
           <p>
-            The Wedding Times welcomes story submissions, tips, and ideas from Wedding residents and Berliners. We&apos;re always looking for interesting stories about neighbourhood life, local events, cultural happenings, and the unique experiences that make Wedding special.
+            The Wedding Times welcomes story submissions, tips, and ideas from Wedding residents and
+            Berliners. We&apos;re always looking for interesting stories about neighbourhood life,
+            local events, cultural happenings, and the unique experiences that make Wedding special.
           </p>
 
           <section>
@@ -81,7 +88,10 @@ export default function SubmitPage() {
               Editorial Process
             </h2>
             <p>
-              All submissions are reviewed by our editorial team. We aim to respond to all submissions within one week. Please note that we receive many submissions and cannot guarantee publication of every story idea. We may edit submissions for clarity, length, and style to match our editorial standards.
+              All submissions are reviewed by our editorial team. We aim to respond to all
+              submissions within one week. Please note that we receive many submissions and cannot
+              guarantee publication of every story idea. We may edit submissions for clarity,
+              length, and style to match our editorial standards.
             </p>
           </section>
 
@@ -99,7 +109,9 @@ export default function SubmitPage() {
 
           <section className="pt-4 border-t border-[#e2e2e2]">
             <p className="font-sans text-sm text-[#666]">
-              <strong className="font-semibold text-[#121212]">Note:</strong> The Wedding Times is a satirical publication. All published content is subject to our editorial review and may be edited for style, clarity, and satirical effect.
+              <strong className="font-semibold text-[#121212]">Note:</strong> The Wedding Times is a
+              satirical publication. All published content is subject to our editorial review and
+              may be edited for style, clarity, and satirical effect.
             </p>
           </section>
         </div>
