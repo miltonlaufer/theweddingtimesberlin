@@ -1,5 +1,4 @@
 import { getPayload as getPayloadFn, type Payload } from 'payload'
-import config from '@payload-config'
 
 let cachedPayload: Payload | null = null
 let payloadInitPromise: Promise<Payload | null> | null = null
@@ -16,6 +15,8 @@ export const getPayload = async (): Promise<Payload | null> => {
 
   payloadInitPromise = (async () => {
     try {
+      // Collection hooks can use this helper without loading their own config during import.
+      const { default: config } = await import('@payload-config')
       const payload = await getPayloadFn({ config })
       if (shouldCache) {
         cachedPayload = payload
