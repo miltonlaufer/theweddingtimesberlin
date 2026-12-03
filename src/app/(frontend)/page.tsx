@@ -142,9 +142,8 @@ export default async function HomePage() {
     )
   }
 
-  // Always use the most recent article as the headline.
-  // nonOpinionArticles is already sorted by -publishedAt, so [0] is the newest.
-  const headlineArticle = nonOpinionArticles[0]
+  // The newest eligible news article leads; Weather stays in the regular columns.
+  const headlineArticle = nonOpinionArticles.find((article) => article.category.slug !== 'weather')
   const headlineId = headlineArticle?.id
 
   // Only non-opinion articles go into the regular columns (excluding the headline)
