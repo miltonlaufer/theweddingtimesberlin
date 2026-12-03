@@ -7,6 +7,8 @@ import {
 } from '@/lib/generation/internalAuth'
 import { ARTICLES_PER_RUN } from '@/lib/generation/runGenerationPipeline'
 
+export const maxDuration = 300
+
 const CRON_LOG = {
   prefix: '[CRON-GENERATE]',
   sep: '════════════════════════════════════════════════════════════════',
@@ -81,6 +83,29 @@ export async function GET(req: Request): Promise<NextResponse> {
   let payload = await getPayload()
   if (!payload) {
     return NextResponse.json({ ok: false, error: 'Database unavailable' }, { status: 503 })
+  }
+
+  if (new URL(req.url).searchParams.get('weather') === 'true') {
+    try {
+      const { prepareDailyWeather } = await import('@/lib/weather/weatherArticle')
+      const result = await prepareDailyWeather(payload, true, true)
+      if (result?.status === 'busy') {
+        return NextResponse.json(
+          { ok: false, error: 'Weather generation already in progress', day: result.day },
+          { status: 409 },
+        )
+      }
+      if (!result || result.status === 'unavailable') {
+        return NextResponse.json(
+          { ok: false, error: 'Daily weather forecast unavailable' },
+          { status: 503 },
+        )
+      }
+      return NextResponse.json({ ok: true, mode: 'weather', ...result })
+    } catch (error) {
+      console.error('[Weather] Replacement failed:', error)
+      return NextResponse.json({ ok: false, error: 'Weather generation failed' }, { status: 500 })
+    }
   }
 
   const tokenForInternalCalls = providedSecret ?? (internalSecret || undefined)

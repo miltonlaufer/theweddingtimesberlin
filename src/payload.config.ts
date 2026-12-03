@@ -78,6 +78,7 @@ export default buildConfig({
           pool: buildPayloadPostgresPoolConfig(databaseUri),
         })
       : sqliteAdapter({
+          transactionOptions: {},
           client: {
             url: databaseUri?.startsWith('file:') === true ? databaseUri : 'file:./payload.db',
           },

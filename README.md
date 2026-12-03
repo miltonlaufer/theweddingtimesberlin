@@ -314,6 +314,8 @@ The first automated batch of each Berlin calendar day fetches a four-day forecas
 
 Weather articles derive their illustrated forecast from the written story. A simple symbol for today's conditions and the real forecast low/high appear in the masthead and link to `/section/weather`. Berlin outdoor article photo prompts use the saved daily conditions. A provider outage does not block the rest of the batch.
 
+To regenerate only today’s edition, call `GET /api/cron/generate?weather=true` with the usual cron authorization. It reuses the saved Berlin forecast and replaces today's Weather article after the new copy and graphics are ready. Earlier editions and regular articles are unaffected. This does not delete Instagram posts that already went out.
+
 ### Grok headline generation
 
 The headline pitch stage supports OpenAI (default) and Grok through xAI.

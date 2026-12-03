@@ -244,7 +244,8 @@ export const Articles: CollectionConfig = {
   ],
   hooks: {
     afterChange: [
-      ({ doc, previousDoc, operation }) => {
+      ({ doc, previousDoc, operation, context }) => {
+        if (context?.deferWeatherInstagram) return
         const d = doc as ArticleDoc
         const prev = (previousDoc ?? null) as ArticleDoc | null
         if (!shouldPostToInstagram(d, prev, operation as 'create' | 'update' | 'delete')) return

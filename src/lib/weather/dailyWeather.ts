@@ -42,6 +42,16 @@ export async function claimWeatherWork(payload: Payload, key: string, expiresAt?
   }
 }
 
+export async function clearWeatherSuppression(payload: Payload, day: string) {
+  await payload.delete({
+    collection: 'generation-cache',
+    where: {
+      cacheKey: { equals: `weather:issue:${day}` },
+      summary: { equals: 'removed by editor' },
+    },
+  })
+}
+
 export async function readBerlinForecast(
   payload: Payload,
   date = berlinDay(),

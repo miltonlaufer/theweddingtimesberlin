@@ -1,7 +1,7 @@
 import { renderForecastGraphic } from './forecastGraphic'
 import { publishArticleToInstagram } from '@/collections/Articles'
 import { revalidatePath } from 'next/cache'
-import type { Payload } from 'payload'
+import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 import {
   convertMarkdownToLexical,
   defaultEditorConfig,
@@ -13,7 +13,7 @@ import { createHeadlineModel } from '@/lib/generation/headlineProvider'
 import { generateAndUploadImage } from '@/lib/images/generateAndUploadImage'
 import { getStorageAdapter, CACHE_CONTROL_IMMUTABLE } from '@/lib/storage'
 import { berlinDay, type BerlinForecast } from './forecast'
-import { claimWeatherWork, ensureBerlinForecast } from './dailyWeather'
+import { claimWeatherWork, clearWeatherSuppression, ensureBerlinForecast } from './dailyWeather'
 
 const WeatherCopy = z.object({
   headline: z.string().trim().min(1).max(140),
@@ -82,24 +82,54 @@ async function makeWeatherGraphics(
   return storage.getPublicUrl(path)
 }
 
-export async function prepareDailyWeather(payload: Payload, publish = false) {
+async function saveWeatherArticle(
+  payload: Payload,
+  data: RequiredDataFromCollectionSlug<'articles'>,
+  replace: boolean,
+) {
+  if (!replace) return payload.create({ collection: 'articles', data })
+  const transactionID = await payload.db.beginTransaction()
+  if (transactionID == null) throw new Error('Weather replacement requires a database transaction')
+  const req = { transactionID }
+  try {
+    await payload.delete({ collection: 'articles', where: { slug: { equals: data.slug } }, req })
+    const article = await payload.create({
+      collection: 'articles',
+      data,
+      req,
+      context: { deferWeatherInstagram: true },
+    })
+    await payload.db.commitTransaction(transactionID)
+    return article
+  } catch (error) {
+    await payload.db.rollbackTransaction(transactionID)
+    throw error
+  }
+}
+
+export async function prepareDailyWeather(payload: Payload, publish = false, replace = false) {
   try {
     const day = berlinDay()
     const forecast = await ensureBerlinForecast(payload, day)
-    if (!publish || !forecast) return
+    if (!publish) return
+    if (!forecast) {
+      if (replace) return { status: 'unavailable' as const, day }
+      return
+    }
     const slug = `weather-${day}`
     const existing = await payload.find({
       collection: 'articles',
       where: { slug: { equals: slug } },
       limit: 1,
     })
-    if (existing.totalDocs > 0) return
+    if (!replace && existing.totalDocs > 0) return
+    if (replace) await clearWeatherSuppression(payload, day)
     const claim = await claimWeatherWork(
       payload,
       `weather:issue:${day}`,
       new Date(Date.now() + 10 * 60_000).toISOString(),
     )
-    if (!claim) return
+    if (!claim) return { status: 'busy' as const, day }
 
     try {
       const categories = await payload.find({
@@ -149,9 +179,9 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
       )
       const graphicUrl = await makeWeatherGraphics(forecast, copy.panels, slug)
       const editorConfig = await sanitizeServerEditorConfig(defaultEditorConfig, payload.config)
-      await payload.create({
-        collection: 'articles',
-        data: {
+      const article = await saveWeatherArticle(
+        payload,
+        {
           headline: copy.headline,
           subheadline: copy.subheadline,
           excerpt: copy.excerpt,
@@ -165,10 +195,12 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
           publishedAt: new Date().toISOString(),
           layout: 'standard',
         },
-      })
+        replace,
+      )
       if (
-        process.env.INSTAGRAM_AUTO_POST_ON_ARTICLE_CREATE !== 'true' &&
-        process.env.CRON_AUTO_PUBLISH_INSTAGRAM === 'true' &&
+        (process.env.INSTAGRAM_AUTO_POST_ON_ARTICLE_CREATE === 'true'
+          ? replace
+          : process.env.CRON_AUTO_PUBLISH_INSTAGRAM === 'true') &&
         process.env.INSTAGRAM_ENABLED === 'true' &&
         process.env.INSTAGRAM_IG_USER_ID?.trim()
       ) {
@@ -181,10 +213,12 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
       }
       for (const path of ['/', '/archive', '/section/weather', `/article/${slug}`])
         revalidatePath(path)
+      return { status: 'published' as const, day, slug, articleId: article.id }
     } finally {
       await payload.delete({ collection: 'generation-cache', id: claim.id })
     }
   } catch (error) {
     console.warn('[Weather] Preflight failed:', error instanceof Error ? error.message : error)
+    if (replace) throw error
   }
 }
