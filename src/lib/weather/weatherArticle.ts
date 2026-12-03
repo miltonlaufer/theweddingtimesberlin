@@ -154,19 +154,36 @@ export async function prepareDailyWeather(payload: Payload, publish = false, rep
         monthDay >= '04-15' && monthDay < '09-23'
           ? 'Manic excitement about light, heat and beers in parks.'
           : 'Darkness, short days, cloud cover and the indignities of winter.'
+      const recentWeather = await payload.find({
+        collection: 'articles',
+        where: {
+          category: { equals: category.id },
+          status: { equals: 'published' },
+          slug: { not_equals: slug },
+        },
+        sort: '-publishedAt',
+        limit: 7,
+        depth: 0,
+        select: { headline: true, subheadline: true, excerpt: true },
+      })
       const result = await createHeadlineModel().invoke(
         [
           {
             role: 'system',
             content: [
               'Write a short dark, cynical, tragicomic Berlin weather article in English. Treat the absurdity with total seriousness. Aim at institutions and exploitation, not at people suffering.',
-              'Preserve the supplied forecast facts. Start with today’s real weather and an absurd cause. Write four short daily beats in order, escalating the same cruel premise. Do not copy previous pitches or invent real quotations.',
+              'Preserve the supplied forecast facts. Start with today’s real weather and an absurd cause. Write four short daily beats in order, escalating the same cruel premise. Do not invent real quotations.',
               'Write the article first. Then derive each corresponding forecast panel label and an iconic woodcut motif from its day in the article. The image and captions must follow the same four beats. No cuteness or smiling mascots.',
               'Return only JSON with headline (140 chars), subheadline (220 chars), excerpt (300 chars), bodyMarkdown, and panels (exactly four objects with label <=60 chars and icon <=240 chars).',
+              'Use recent weather stories as an exclusion list. Change the central joke, its subject, what the weather physically does, and the headline construction. A new agency or verb attached to the same joke still counts as a repeat.',
+              'Give the headline a concrete comic action or consequence. Draw the premise from one specific detail in today’s forecast. Winter darkness can set the mood, but do not make treating daylight as property or a regulated resource the recurring joke.',
               season,
             ].join('\n'),
           },
-          { role: 'user', content: JSON.stringify(forecast) },
+          {
+            role: 'user',
+            content: JSON.stringify({ forecast, recentWeather: recentWeather.docs }),
+          },
         ],
         { signal: AbortSignal.timeout(90000) },
       )
