@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type { Payload } from 'payload'
 import { berlinDay, fetchBerlinForecast, ForecastSchema, type BerlinForecast } from './forecast'
 
@@ -82,30 +81,11 @@ export async function ensureBerlinForecast(payload: Payload, date = berlinDay())
   }
 }
 
-export async function saveWeatherIcon(payload: Payload, date: string, iconUrl: string) {
-  const record = await findRecord(payload, `weather:forecast:${date}`)
-  if (!record) throw new Error('Missing daily forecast record')
-  const forecast = ForecastSchema.parse(JSON.parse(record.summary))
-  await payload.update({
-    collection: 'generation-cache',
-    id: record.id,
-    data: { summary: JSON.stringify({ ...forecast, iconUrl }) },
-  })
-}
-
 export async function readWeatherWidget(payload: Payload) {
-  const record = await findRecord(payload, `weather:forecast:${berlinDay()}`)
-  if (!record || record.summary === 'pending' || record.summary === 'failed') return null
-  const saved = ForecastSchema.extend({ iconUrl: z.url().optional() }).parse(
-    JSON.parse(record.summary),
-  )
-  if (!saved.iconUrl) return null
-  return {
-    low: Math.round(saved.days[0].low),
-    high: Math.round(saved.days[0].high),
-    condition: saved.days[0].condition,
-    iconUrl: saved.iconUrl,
-  }
+  const forecast = await readBerlinForecast(payload)
+  if (!forecast) return null
+  const { low, high, condition } = forecast.days[0]
+  return { low: Math.round(low), high: Math.round(high), condition }
 }
 
 export async function berlinPhotoWeather(payload: Payload): Promise<string | undefined> {

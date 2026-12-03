@@ -312,7 +312,7 @@ The service worker (`src/sw.ts`) handles:
 
 The first automated batch of each Berlin calendar day fetches a four-day forecast and adds a Weather article outside the requested article count. Later batches reuse the daily record. Open-Meteo is tried first and MET Norway is used if the primary lookup fails or returns incomplete data. The free Open-Meteo endpoint is for non-commercial use. MET Norway requires provider attribution and an identifying User-Agent.
 
-Weather articles derive their illustrated forecast from the written story. Today's illustration and the real forecast low/high also appear in the masthead and link to `/section/weather`. Berlin outdoor article photo prompts use the saved daily conditions. A provider outage does not block the rest of the batch.
+Weather articles derive their illustrated forecast from the written story. A simple symbol for today's conditions and the real forecast low/high appear in the masthead and link to `/section/weather`. Berlin outdoor article photo prompts use the saved daily conditions. A provider outage does not block the rest of the batch.
 
 ### Grok headline generation
 

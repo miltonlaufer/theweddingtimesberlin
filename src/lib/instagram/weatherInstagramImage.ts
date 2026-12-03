@@ -1,3 +1,5 @@
+import { createCanvas } from '@napi-rs/canvas'
+import { FORECAST_FONT, registerForecastFont } from '@/lib/weather/forecastGraphic'
 import sharp from 'sharp'
 
 // The Weather article graphic has four 300px columns and a 20px attribution strip.
@@ -19,15 +21,24 @@ export async function renderWeatherInstagramImage(image: Buffer): Promise<Buffer
     .resize(750)
     .png()
     .toBuffer()
-  const base = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350">
-    <rect width="1080" height="1350" fill="#fff"/>
-    <rect x="36" y="34" width="1008" height="4" fill="#1b2529"/>
-    <text x="54" y="78" fill="#1b2529" font-family="serif" font-size="29">The Wedding Times</text>
-    <text x="54" y="131" fill="#171717" font-family="serif" font-weight="bold" font-size="48">Berlin Weather</text>
-    <path d="M36 155H1044 M540 156V1270 M36 711H1044 M36 1270H1044" stroke="#bcc3c5" stroke-width="2"/>
-    <text x="57" y="1331" fill="#4a5559" font-family="sans-serif" font-size="18">The illustrated outlook is satire.</text>
-  </svg>`)
-  return sharp(base)
+  registerForecastFont()
+  const canvas = createCanvas(1080, 1350)
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#1b2529'
+  ctx.fillRect(36, 34, 1008, 4)
+  ctx.font = `29px "${FORECAST_FONT}"`
+  ctx.fillText('The Wedding Times', 54, 78)
+  ctx.font = `48px "${FORECAST_FONT}"`
+  ctx.fillText('Berlin Weather', 54, 131)
+  ctx.fillStyle = '#bcc3c5'
+  for (const y of [155, 711, 1270]) ctx.fillRect(36, y, 1008, 2)
+  ctx.fillRect(540, 156, 2, 1114)
+  ctx.fillStyle = '#4a5559'
+  ctx.font = `18px "${FORECAST_FONT}"`
+  ctx.fillText('The illustrated outlook is satire.', 57, 1331)
+  return sharp(canvas.toBuffer('image/png'))
     .composite([
       ...panels.map((input, index) => ({
         input,

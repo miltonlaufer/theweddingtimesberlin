@@ -1,3 +1,4 @@
+import { renderForecastGraphic } from './forecastGraphic'
 import { publishArticleToInstagram } from '@/collections/Articles'
 import { revalidatePath } from 'next/cache'
 import type { Payload } from 'payload'
@@ -12,7 +13,7 @@ import { createHeadlineModel } from '@/lib/generation/headlineProvider'
 import { generateAndUploadImage } from '@/lib/images/generateAndUploadImage'
 import { getStorageAdapter, CACHE_CONTROL_IMMUTABLE } from '@/lib/storage'
 import { berlinDay, type BerlinForecast } from './forecast'
-import { claimWeatherWork, ensureBerlinForecast, saveWeatherIcon } from './dailyWeather'
+import { claimWeatherWork, ensureBerlinForecast } from './dailyWeather'
 
 const WeatherCopy = z.object({
   headline: z.string().trim().min(1).max(140),
@@ -28,25 +29,6 @@ const WeatherCopy = z.object({
     )
     .length(4),
 })
-
-const escapeXml = (text: string) =>
-  text.replace(
-    /[<>&"']/g,
-    (char) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[char]!,
-  )
-
-function wrapLabel(label: string) {
-  const lines: string[] = []
-  for (const word of label.split(/\s+/)) {
-    const current = lines.at(-1)
-    if (current && current.length + word.length + 1 <= 21) {
-      lines[lines.length - 1] = `${current} ${word}`
-    } else {
-      lines.push(word)
-    }
-  }
-  return lines
-}
 
 async function makeWeatherGraphics(
   forecast: BerlinForecast,
@@ -86,62 +68,18 @@ async function makeWeatherGraphics(
         .toBuffer(),
     ),
   )
-  const days = forecast.days
-    .map((day, index) => {
-      const date = new Date(`${day.date}T12:00:00Z`)
-      const weekday = new Intl.DateTimeFormat('en-GB', {
-        weekday: 'long',
-        timeZone: 'Europe/Berlin',
-      }).format(date)
-      const heading =
-        index === 0 ? `Today · ${weekday}` : index === 1 ? `Tomorrow · ${weekday}` : weekday
-      const shortDate = new Intl.DateTimeFormat('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        timeZone: 'Europe/Berlin',
-      }).format(date)
-      return `<g transform="translate(${index * 300} 0)">
-      <path d="M299 0v470" stroke="#ccc"/>
-      <text x="20" y="37" font-size="21" font-weight="bold">${escapeXml(heading)}</text>
-      <text x="20" y="64" font-size="17">${escapeXml(shortDate)}</text>
-      <text x="20" y="108" font-size="28" font-weight="bold">${Math.round(day.low)}° / ${Math.round(day.high)}°C</text>
-      <text x="20" y="366" font-size="17">${escapeXml(day.condition)}</text>
-      ${wrapLabel(panels[index].label)
-        .map(
-          (line, row) =>
-            `<text x="20" y="${400 + row * 22}" font-size="20" font-weight="bold">${escapeXml(line)}</text>`,
-        )
-        .join('')}
-    </g>`
-    })
-    .join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490"><rect width="100%" height="100%" fill="white"/><g font-family="sans-serif" fill="#171717">${days}<text x="20" y="479" font-size="14">Forecast: ${forecast.source} · Berlin · Daily low / high</text></g></svg>`
   const storage = getStorageAdapter()
-  const path = `weather/${slug}-${Date.now()}`
-  const graphic = await sharp(Buffer.from(svg))
-    .composite(
-      icons.map((input, index) => ({
-        input,
-        left: index * 300 + 40,
-        top: 125,
-      })),
-    )
-    .webp()
-    .toBuffer()
-  await Promise.all([
-    storage.upload(graphic, `${path}.webp`, {
-      contentType: 'image/webp',
-      cacheControl: CACHE_CONTROL_IMMUTABLE,
-    }),
-    storage.upload(icons[0], `${path}-widget.png`, {
-      contentType: 'image/png',
-      cacheControl: CACHE_CONTROL_IMMUTABLE,
-    }),
-  ])
-  return {
-    graphic: storage.getPublicUrl(`${path}.webp`),
-    icon: storage.getPublicUrl(`${path}-widget.png`),
-  }
+  const path = `weather/${slug}-${Date.now()}.webp`
+  const graphic = await renderForecastGraphic(
+    forecast,
+    panels.map((panel) => panel.label),
+    icons,
+  )
+  await storage.upload(graphic, path, {
+    contentType: 'image/webp',
+    cacheControl: CACHE_CONTROL_IMMUTABLE,
+  })
+  return storage.getPublicUrl(path)
 }
 
 export async function prepareDailyWeather(payload: Payload, publish = false) {
@@ -209,9 +147,8 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
             .replace(/^```(?:json)?\s*|\s*```$/g, ''),
         ),
       )
-      const graphics = await makeWeatherGraphics(forecast, copy.panels, slug)
+      const graphicUrl = await makeWeatherGraphics(forecast, copy.panels, slug)
       const editorConfig = await sanitizeServerEditorConfig(defaultEditorConfig, payload.config)
-      await saveWeatherIcon(payload, day, graphics.icon)
       await payload.create({
         collection: 'articles',
         data: {
@@ -220,7 +157,7 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
           excerpt: copy.excerpt,
           slug,
           content: convertMarkdownToLexical({ editorConfig, markdown: copy.bodyMarkdown }),
-          featuredImageUrl: graphics.graphic,
+          featuredImageUrl: graphicUrl,
           category: category.id,
           author: authors.docs[0].id,
           imageCaption: `Berlin four-day forecast · Real temperatures from ${forecast.source}. The illustrated outlook is satire.`,
@@ -239,7 +176,7 @@ export async function prepareDailyWeather(payload: Payload, publish = false) {
           slug,
           headline: copy.headline,
           excerpt: copy.excerpt,
-          featuredImageUrl: graphics.graphic,
+          featuredImageUrl: graphicUrl,
         })
       }
       for (const path of ['/', '/archive', '/section/weather', `/article/${slug}`])
