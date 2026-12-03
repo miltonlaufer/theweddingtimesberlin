@@ -62,7 +62,12 @@ export default function AboutPage() {
 
           <p>
             The editor-in-chief is{' '}
-            <a href="https://www.miltonlaufer.com.ar" className="underline">
+            <a
+              href="https://www.miltonlaufer.com.ar"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
               Milton Läufer
             </a>
             . The editorial office is open whenever somebody leaves the building and we can catch
