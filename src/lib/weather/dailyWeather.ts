@@ -98,7 +98,7 @@ export async function readWeatherWidget(payload: Payload) {
   const { low, high, condition } = forecast.days[0]
   const override = await findRecord(payload, `weather:masthead:${day}`)
   const iconVariant = override?.summary === 'spitting-cloud' ? override.summary : null
-  return { low: Math.round(low), high: Math.round(high), condition, iconVariant }
+  return { low: Math.round(low), high: Math.round(high), condition, iconVariant, date: day }
 }
 
 export async function berlinPhotoWeather(payload: Payload): Promise<string | undefined> {

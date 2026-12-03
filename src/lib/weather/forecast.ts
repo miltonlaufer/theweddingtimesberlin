@@ -29,6 +29,7 @@ function weatherCondition(code: number): string {
   if (code <= 48) return 'Fog'
   if (code === 56 || code === 57 || code === 66 || code === 67) return 'Freezing precipitation'
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'Snow'
+  if (code === 96 || code === 99) return 'Thunderstorms with hail'
   if (code >= 95) return 'Thunderstorms'
   return 'Rain'
 }

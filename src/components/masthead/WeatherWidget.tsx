@@ -8,6 +8,7 @@ type Weather = {
   high: number
   condition: string
   iconVariant?: 'spitting-cloud' | null
+  date?: string
 }
 
 export function useMastheadWeather() {
@@ -43,7 +44,7 @@ export function WeatherWidget({
       className={`items-center gap-1 whitespace-nowrap font-sans text-xs ${className ?? ''}`}
       aria-label={`Berlin weather: ${weather.condition}, low ${weather.low}, high ${weather.high} Celsius`}
     >
-      <WeatherSymbol condition={weather.condition} iconVariant={weather.iconVariant} />
+      <WeatherSymbol weather={weather} />
       <span>
         {weather.low}° / {weather.high}°C
       </span>
@@ -51,79 +52,171 @@ export function WeatherWidget({
   )
 }
 
-function WeatherSymbol({ condition, iconVariant }: Pick<Weather, 'condition' | 'iconVariant'>) {
-  const spittingCloud = iconVariant === 'spitting-cloud'
-  const clear = !spittingCloud && /^(clear|sunny)/i.test(condition)
-  const partly = !spittingCloud && /partly|fair/i.test(condition)
-  const fog = !spittingCloud && /fog/i.test(condition)
-  const snow = !spittingCloud && /snow|sleet|freez/i.test(condition)
-  const spit = !spittingCloud && /drizzle|shower/i.test(condition) && !snow
-  const wet = !spittingCloud && /rain|drizzle|thunder|shower/i.test(condition)
-  const rain = wet && !snow && !spit
-  const overcast = !spittingCloud && !clear && !partly && !fog && !snow && !wet
+const cloudShape = (
+  <path
+    d="M7 20C.6 20 .8 10.2 7.3 10.2 9.6 3.8 18.4 3.5 21.3 9.4c6.8-.9 9.3 9.9 2.4 10.6Z"
+    fill="#fffdf7"
+  />
+)
 
+const sunShape = (
+  <>
+    <path d="M13 1v2m0 22v2M1 14h2m20 0h3M4 5l2 2m14 14 2 2M4 23l2-2M20 7l2-2" stroke="#ba7910" />
+    <circle cx="13" cy="14" r="8" fill="#ffc247" />
+  </>
+)
+
+const weatherIcons = {
+  'leaky-cloud': (
+    <>
+      {cloudShape}
+      <path d="M10 12h.2m8-.2h.2" />
+      <path d="M12 16q2 2 4 0" />
+      <g className="weather-motion-fall">
+        <path d="M14 20q0 4 4 5l2 4m-9-5-2 4m15-5 2 4" stroke="#ba7910" />
+      </g>
+    </>
+  ),
+  'spitting-cloud': (
+    <>
+      {cloudShape}
+      <path d="m9 12 3 2m10-2-3 2" />
+      <path className="weather-spit-mouth" d="M14 17q2-1.6 3 1-2 1.5-3-1Z" />
+      <g className="weather-motion-spit">
+        <path d="m20 20 2 2m4 0 2 1m-5 2 1 2" stroke="#ba7910" />
+      </g>
+    </>
+  ),
+  'wringing-cloud': (
+    <>
+      {cloudShape}
+      <path d="m9 12 3 2-3 1m11-3-3 2 3 1" />
+      <g className="weather-motion-fall">
+        <path d="m9 23-2 4m8-4-2 6m8-6-2 4" stroke="#ba7910" />
+      </g>
+    </>
+  ),
+  'dumping-cloud': (
+    <>
+      {cloudShape}
+      <path d="m9 12 3-1m6 0 3 1m-8 5h4" />
+      <g className="weather-motion-fall">
+        <path d="M13 29h11q0-3-4-3 1-3-2-3-2 0-2 3-3 0-3 3Z" fill="#ffc247" />
+      </g>
+    </>
+  ),
+  'dandruff-cloud': (
+    <>
+      {cloudShape}
+      <path d="M10 12h.2m8-.2h.2m-6 4 4 1" />
+      <g className="weather-motion-fall">
+        <path d="M7 22v6m-3-3h6m14-3v6m-3-3h6m-10 3v2" />
+      </g>
+    </>
+  ),
+  'spitting-sun': (
+    <>
+      {sunShape}
+      <path d="m9 12 2 1m6-1-2 1m1 4 3 1" />
+      <g className="weather-motion-spit">
+        <path d="m21 19 4 3m2 2 2 1m-5 1 1 2" />
+      </g>
+    </>
+  ),
+  'sweating-sun': (
+    <>
+      {sunShape}
+      <path d="m9 12 2 1m6-1-2 1m-4 5 4-1" />
+      <g className="weather-motion-fall">
+        <path d="M28 15q-6 8 0 8 5 0 0-8Z" fill="#95b5c5" />
+      </g>
+    </>
+  ),
+  'coffee-sun': (
+    <>
+      {sunShape}
+      <path d="M9 11v3m8-3v3m-6 4h4" />
+      <g className="weather-motion-tip">
+        <path d="M20 21h7v6q-3 4-7 0Zm7 1h2q2 2-2 4" fill="#fffdf7" />
+      </g>
+    </>
+  ),
+  'dentures-cloud': (
+    <>
+      {cloudShape}
+      <path d="m9 12 3 1m5 0 3-1m-8 5h4m-7 7h7m-12 4h9" />
+      <g className="weather-motion-spit">
+        <path d="m20 23 8 2-2 4-6-2Z" fill="#ffc247" />
+      </g>
+    </>
+  ),
+  'brick-cloud': (
+    <>
+      {cloudShape}
+      <path d="m9 12 3 2m8-2-3 2m-5 3h5" />
+      <g className="weather-motion-fall">
+        <path d="m6 23 6 1-1 5-6-1Zm13 1 6-2 2 5-6 2Z" fill="#ffc247" />
+      </g>
+    </>
+  ),
+  'incognito-cloud': (
+    <>
+      {cloudShape}
+      <path d="M7 12h6v4H8Zm10 0h6l-1 4h-5Zm-4 1h4" fill="#0c2536" />
+      <g className="weather-motion-drift">
+        <path d="M5 24h21M9 29h14" stroke="#ba7910" />
+      </g>
+    </>
+  ),
+  'thunder-cloud': (
+    <>
+      {cloudShape}
+      <path d="M9 12h.2m11-.2h.2m-9 4q3 4 6 0" />
+      <g className="weather-motion-flash">
+        <path d="m16 20-5 6h5l-1 5 8-8h-5l2-3" fill="#ffc247" />
+      </g>
+    </>
+  ),
+}
+
+function pickWeatherIcon({ condition, date, iconVariant }: Weather): keyof typeof weatherIcons {
+  if (iconVariant) return iconVariant
+
+  const day = date ? Math.floor(Date.parse(date) / 86_400_000) : 0
+  if (/hail/i.test(condition)) return 'brick-cloud'
+  if (/thunder/i.test(condition)) return 'thunder-cloud'
+  if (/snow|sleet|freez/i.test(condition)) return 'dandruff-cloud'
+  if (/fog/i.test(condition)) return 'incognito-cloud'
+  if (/wind/i.test(condition)) return 'dentures-cloud'
+  if (/drizzle|shower/i.test(condition)) return 'spitting-cloud'
+  if (/rain/i.test(condition)) {
+    const rainIcons = ['spitting-cloud', 'leaky-cloud', 'wringing-cloud'] as const
+    return rainIcons[day % rainIcons.length]
+  }
+  if (/clear|sunny|fair|partly/i.test(condition)) {
+    const sunIcons = ['spitting-sun', 'sweating-sun', 'coffee-sun'] as const
+    return sunIcons[day % sunIcons.length]
+  }
+  return day % 2 === 0 ? 'dumping-cloud' : 'dentures-cloud'
+}
+
+function WeatherSymbol({ weather }: { weather: Weather }) {
+  const icon = pickWeatherIcon(weather)
   return (
     <svg
       aria-hidden="true"
+      data-weather-icon={icon}
       width="30"
       height="30"
       viewBox="0 0 32 32"
       className="shrink-0"
       fill="none"
       stroke="#0c2536"
-      strokeWidth="2.4"
+      strokeWidth="2.3"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {clear && (
-        <>
-          <path d="M13 1v3m0 16v3M2 12h3m16 0h3M5 4l2 2m12 12 2 2m0-16-2 2M7 18l-2 2" />
-          <circle cx="13" cy="12" r="7" fill="#ffc847" />
-          <path d="M10 10h.2m6 0h.2M12 14h3" />
-          <path d="M23 13h6v8a3 3 0 0 1-6 0z" fill="#ffc847" />
-          <path d="M23 14h6m-5-3 2-1 2 1" />
-        </>
-      )}
-      {partly && (
-        <>
-          <path d="M22 1v2m6 1-2 2m3 4h2" />
-          <circle cx="22" cy="9" r="5.5" fill="#ffc847" />
-        </>
-      )}
-      {!clear && !fog && (
-        <>
-          <path
-            d="M7 20C.6 20 .8 10.2 7.3 10.2 9.6 3.8 18.4 3.5 21.3 9.4c6.8-.9 9.3 9.9 2.4 10.6Z"
-            fill="#fffdf7"
-          />
-          {spittingCloud ? (
-            <path d="m9 12 3 2m10-2-3 2m-5 3 3 1" />
-          ) : partly ? (
-            <path d="M9 12h4v2h-4zm8 0h4v2h-4zm-4 0h4" fill="#0c2536" />
-          ) : spit ? (
-            <path d="m9 12 2-.7m6 0 2 .7m1 4h2" />
-          ) : (
-            <path d="m8 11 3 1m6 0 3-1m-8 5h4" />
-          )}
-        </>
-      )}
-      {fog && <path d="M6 9h20M3 15h26M7 21h18m-12 0v5h6v-5" />}
-      {rain && (
-        <path
-          d="M16 20c0 3 2 2 3 3.5s.5 3.3 3 5.5m-8-4-1.6 3.5m12-6 .9 2.5"
-          stroke="#ba7910"
-          strokeWidth="2.6"
-        />
-      )}
-      {spittingCloud && <path d="m17 18 5 5m3 1 4 1m-6 2 2 3" stroke="#ba7910" />}
-      {spit && <path d="M24 17q4 1 5 4m-5 1 2 2m-5 .5 1 2" stroke="#ba7910" />}
-      {snow && <path d="M15 22v8m-3.5-6 7 4m0-4-7 4m-4-5h.2m16-1h.2" />}
-      {overcast && (
-        <path
-          d="M15 20c1 3 3 3 4 5m5 5h-7c-1.5-1.7-.5-3 1.2-3.4-.2-1.4.3-2.6 2.5-3 .3 1.6 2.6 1.7 2.7 3.1 2 .2 2.4 2 .6 3.3Z"
-          fill="#c59035"
-        />
-      )}
+      {weatherIcons[icon]}
     </svg>
   )
 }

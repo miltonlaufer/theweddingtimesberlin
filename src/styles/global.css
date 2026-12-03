@@ -202,3 +202,136 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .weather-spit-mouth {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: weather-spit-mouth 2.5s ease-in-out infinite;
+  }
+
+  .weather-motion-spit {
+    animation: weather-motion-spit 2.5s linear infinite;
+  }
+
+  @keyframes weather-spit-mouth {
+    0%,
+    6%,
+    26%,
+    100% {
+      transform: scale(1);
+    }
+    14% {
+      transform: scale(1.7);
+    }
+    18% {
+      transform: scale(0.75);
+    }
+  }
+
+  @keyframes weather-motion-spit {
+    0%,
+    14%,
+    28%,
+    100% {
+      opacity: 0;
+    }
+    14% {
+      transform: translate(-4px, -4px);
+    }
+    16% {
+      opacity: 1;
+    }
+    24% {
+      opacity: 1;
+    }
+    28% {
+      transform: translate(2px, 3px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .weather-motion-fall,
+  .weather-motion-drift,
+  .weather-motion-tip,
+  .weather-motion-flash {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-duration: 2.5s;
+    animation-iteration-count: infinite;
+  }
+
+  .weather-motion-fall {
+    animation-name: weather-fall;
+  }
+  .weather-motion-drift {
+    animation-name: weather-drift;
+  }
+  .weather-motion-tip {
+    animation-name: weather-tip;
+  }
+  .weather-motion-flash {
+    animation-name: weather-flash;
+  }
+
+  @keyframes weather-fall {
+    0%,
+    12%,
+    35%,
+    100% {
+      opacity: 0;
+    }
+    12% {
+      transform: translateY(-4px);
+    }
+    17%,
+    29% {
+      opacity: 1;
+    }
+    35% {
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes weather-drift {
+    0%,
+    45%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(3px);
+    }
+    30% {
+      transform: translateX(-3px);
+    }
+  }
+
+  @keyframes weather-tip {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0);
+    }
+    18% {
+      transform: translate(-2px, -3px) rotate(-22deg);
+    }
+  }
+
+  @keyframes weather-flash {
+    0%,
+    12%,
+    30%,
+    100% {
+      opacity: 0.25;
+    }
+    15%,
+    24% {
+      opacity: 1;
+    }
+    20% {
+      opacity: 0.5;
+    }
+  }
+}
