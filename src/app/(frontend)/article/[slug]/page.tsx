@@ -197,12 +197,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
           {article.category.slug === 'weather' ? (
             <div className="mt-8 mx-auto max-w-[680px]">
-              <div className="mt-8 max-w-[680px] mx-auto">
-                <div
-                  className="article font-serif text-xl md:text-2xl leading-relaxed text-[#121212] prose prose-lg"
-                  dangerouslySetInnerHTML={{ __html: article.content }}
-                />
-              </div>
               {article.featuredImageUrl && (
                 <figure className="mt-8">
                   <FallbackImage
@@ -217,6 +211,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   </figcaption>
                 </figure>
               )}
+              <div className="mt-8 max-w-[680px] mx-auto">
+                <div
+                  className="article font-serif text-xl md:text-2xl leading-relaxed text-[#121212] prose prose-lg"
+                  dangerouslySetInnerHTML={{ __html: article.content }}
+                />
+              </div>
             </div>
           ) : (
             <>
